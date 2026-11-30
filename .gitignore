@@ -1,11 +1,13 @@
 .idea
 .DS_Store
 pong/tensorboard_logs
-tensorboard_logs
-temp_models
+pong/tensorboard_logs
+pong/temp_models
 eurosat_cnn/dataset
 eurosat_cnn/models/*/*/overlays/
 chestmnist_cnn/dataset/chestmnist_64.npz
+chestmnist_cnn/temp_models/
+eurosat_cnn/temp_models
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

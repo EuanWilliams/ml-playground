@@ -101,7 +101,7 @@ def train_model(train_dataloader: DataLoader[Tensor], val_dataloader: DataLoader
             optimiser.step()
 
         macro_auroc_value = training_eval_model(model, val_dataloader)
-        if best_model_state_dict is None or best_model_auroc > macro_auroc_value:
+        if best_model_state_dict is None or best_model_auroc < macro_auroc_value:
             best_model_state_dict = deepcopy(model.state_dict())
             best_model_auroc = macro_auroc_value
             best_model_epoch = epoch + 1
