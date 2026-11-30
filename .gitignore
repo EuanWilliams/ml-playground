@@ -5,6 +5,7 @@ tensorboard_logs
 temp_models
 eurosat_cnn/dataset
 eurosat_cnn/models/*/*/overlays/
+chestmnist_cnn/dataset/chestmnist_64.npz
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
