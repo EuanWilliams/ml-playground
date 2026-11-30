@@ -39,7 +39,7 @@ DEVICE = "mps"
 def prepare_dataset() -> Tuple[DataLoader[Tensor], DataLoader[Tensor], DataLoader[Tensor]]:
     """Prepares the dataset, downloads if needed, splits into train, validation, and test splits"""
 
-    print("Preparing medmnist dataset")
+    print("Preparing ChestMNIST dataset")
     transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize(mean=[0.5], std=[0.5])])
 
     train = ChestMNIST(split="train", size=IMAGE_SIZE, transform=transform, download=True, root=DATASET_DOWNLOAD_DIR)

@@ -15,6 +15,7 @@ DEFAULT_MODEL_PATH = "chestmnist_cnn/temp_models/medmnist_cnn_it_0/medmnist_cnn_
 IMAGE_TEST = "chestmnist_cnn/dataset/test_image.png"
 
 SCORE_PRECISION = 4
+
 MIN_CLASS_CONFIDENCE = 0.01
 
 PREDICTION_THRESHOLD = 0.5
