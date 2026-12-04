@@ -1,3 +1,4 @@
+import os
 from typing import Tuple
 
 import cv2
@@ -27,6 +28,8 @@ IMAGE_SIZE = 64
 NUM_WORKERS = 4
 
 DEVICE = "mps"
+
+MODEL_FILE_EXTENSION = ".pth"
 
 
 # Used to extract test image from dataset.
@@ -70,7 +73,15 @@ def show_sample(dataloader: DataLoader[Tensor]) -> None:
 if __name__ == "__main__":
     train, val, test = prepare_dataset()
     show_sample(train)
-    INDEX_TO_CLASS = INFO["chestmnist"]["label"]
-    print(INDEX_TO_CLASS)
+    index_to_class = INFO["chestmnist"]["label"]
+    print(index_to_class)
 
 
+def find_model_file(model_dir: str) -> str:
+    """Finds the model file in the provided directory"""
+
+    for file in os.listdir(model_dir):
+        if file.endswith(MODEL_FILE_EXTENSION):
+            return os.path.join(model_dir, file)
+
+    raise FileNotFoundError(f"No model file found in {model_dir} with extension {MODEL_FILE_EXTENSION}")

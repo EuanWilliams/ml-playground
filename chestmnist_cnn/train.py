@@ -3,9 +3,9 @@
 import argparse
 import os
 import json
-import statistics
 from copy import deepcopy
 from datetime import datetime
+from typing import Tuple
 
 import torch
 from torch import Tensor, nn, optim
@@ -15,7 +15,7 @@ from torchmetrics.classification import MultilabelAUROC
 from tqdm import tqdm
 
 from common import DEVICE, prepare_dataset, TEST_SPLIT, TRAIN_SPLIT, RANDOM_SEED, BATCH_SIZE, VAL_SPLIT, IMAGE_SIZE
-from chestmnist_cnn import ChestMNISTCNN, N_CHANNELS, NUM_CLASSES
+from chestmnist_cnn import ChestMNISTCNN, N_CHANNELS, NUM_CLASSES, INDEX_TO_CLASS
 
 MODEL_OUTPUT_DIR = "chestmnist_cnn/temp_models/"
 MODEL_SUMMARY_FILENAME = "model_summary.txt"
@@ -26,7 +26,7 @@ LEARNING_RATE = 0.001
 EPOCHS = 32
 
 
-def training_eval_model(classifier: ChestMNISTCNN, val_dataloader: DataLoader[Tensor]) -> float:
+def training_eval_model(classifier: ChestMNISTCNN, val_dataloader: DataLoader[Tensor], loss_function: nn.Module) -> Tuple[float, float]:
     """Evaluates the model against the validation set, separate to the function in test.py as this is used during training to quickly evaluate the model after
     each epoch"""
 
@@ -35,14 +35,22 @@ def training_eval_model(classifier: ChestMNISTCNN, val_dataloader: DataLoader[Te
 
     classifier.eval()
     with torch.no_grad():
+        running_loss = torch.zeros((), device=DEVICE)
+        sample_count = 0
         for data, targets in tqdm(val_dataloader):
             data = data.to(device=DEVICE)
             targets = targets.to(device=DEVICE, dtype=torch.float32)
             logits = classifier(data)
             macro_auroc.update(torch.sigmoid(logits), targets.int())
 
+            loss = loss_function(logits, targets)
+            batch_size = targets.size(0)
+            running_loss += loss.detach() * batch_size
+            sample_count += batch_size
+
     macro_auroc_value = macro_auroc.compute()
-    return macro_auroc_value.item()
+    val_loss = (running_loss / sample_count).item()
+    return macro_auroc_value.item(), val_loss
 
 
 def write_model_details(model: ChestMNISTCNN, model_output_dir: str, iteration: int) -> None:
@@ -66,6 +74,7 @@ def write_model_details(model: ChestMNISTCNN, model_output_dir: str, iteration: 
         "image_size": IMAGE_SIZE,
         "n_channels": N_CHANNELS,
         "date_time": datetime.now().strftime("%d-%m-%Y %H:%M:%S"),
+        "classes": INDEX_TO_CLASS,
     }
     with open(os.path.join(model_output_dir, MODEL_VERSION_FILENAME), "w") as f:
         f.write(json.dumps(model_version, indent=4))
@@ -78,42 +87,52 @@ def train_model(train_dataloader: DataLoader[Tensor], val_dataloader: DataLoader
 
     # Use a BCEWithLogitsLoss loss function for multi-label classification. BCE stands for Binary Cross Entropy, it combines a Sigmoid layer and the BCELoss in
     # one single class.
-    loss_function = nn.BCEWithLogitsLoss()
+    loss_function = nn.BCEWithLogitsLoss().to(DEVICE)
     optimiser = optim.Adam(model.parameters(), lr=LEARNING_RATE)
 
     best_model_state_dict = None
-    best_model_auroc = 0.0
+    best_model_auroc_score = 0.0
+    best_model_val_loss = 0.0
     best_model_epoch = 0
 
     for epoch in range(EPOCHS):
         print(f"Epoch {epoch + 1}/{EPOCHS}")
         model.train()  # important as in eval_model_train we set the model to eval mode.
 
-        batch_loss = []
+        running_loss = torch.zeros((), device=DEVICE)
+        sample_count = 0
         for data, targets in tqdm(train_dataloader):
             data = data.to(device=DEVICE)
             targets = targets.to(device=DEVICE, dtype=torch.float32)
             logits = model(data)
             loss = loss_function(logits, targets)
-            batch_loss.append(loss.item())
+
             optimiser.zero_grad()
             loss.backward()
             optimiser.step()
 
-        macro_auroc_value = training_eval_model(model, val_dataloader)
-        if best_model_state_dict is None or best_model_auroc < macro_auroc_value:
+            batch_size = targets.size(0)
+            running_loss += loss.detach() * batch_size
+            sample_count += batch_size
+
+        macro_auroc_value, val_loss = training_eval_model(model, val_dataloader, loss_function)
+
+        # combine loss and auroc to create a score
+        if best_model_state_dict is None or best_model_auroc_score <= macro_auroc_value:
             best_model_state_dict = deepcopy(model.state_dict())
-            best_model_auroc = macro_auroc_value
+            best_model_auroc_score = macro_auroc_value
+            best_model_val_loss = val_loss
             best_model_epoch = epoch + 1
 
-        print(f"Finished epoch {epoch + 1}, loss={statistics.mean(batch_loss)}, Macro AUROC={best_model_auroc}%")
+        training_epoch_loss = (running_loss / sample_count).item()  # single sync per epoch
+        print(f"Finished epoch {epoch + 1}, train loss={training_epoch_loss}, val_loss={val_loss}, Macro AUROC={macro_auroc_value:.4}")
 
     assert best_model_state_dict is not None
     best_model = ChestMNISTCNN()
     best_model.load_state_dict(best_model_state_dict)
     print("Finished training")
-    print(f"Best model was from epoch {best_model_epoch} with AUROC {best_model_auroc:.2f}")
-    return model
+    print(f"Best model was from epoch {best_model_epoch} with val_loss={best_model_val_loss}, AUROC {best_model_auroc_score:.4f}")
+    return best_model
 
 
 def save_model(model: ChestMNISTCNN, output_dir: str, iteration: int) -> None:

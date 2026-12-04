@@ -1,7 +1,7 @@
-"""Image classifier implementing EurosatCNN"""
-
+"""Image classifier implementing ChestMNISTCNN for multi-label classification of chest x-ray images."""
+import json
 from dataclasses import dataclass
-from typing import Dict, List
+from typing import Dict, List, Any
 
 import numpy as np
 from torch import Tensor
@@ -10,8 +10,8 @@ from torchvision.io import decode_image, ImageReadMode
 from common import DEVICE
 from chestmnist_cnn import ChestMNISTCNN, INDEX_TO_CLASS
 
-
-DEFAULT_MODEL_PATH = "chestmnist_cnn/temp_models/medmnist_cnn_it_0/medmnist_cnn_it_0.pth"
+DEFAULT_MODEL_PATH = "chestmnist_cnn/temp_models/chestmnist_cnn_it_0/chestmnist_cnn_it_0.pth"
+DEFAULT_MODEL_VERSION = "chestmnist_cnn/temp_models/chestmnist_cnn_it_0/model_version.json"
 
 IMAGE_TEST = "chestmnist_cnn/dataset/test_image.png"
 
@@ -19,7 +19,7 @@ SCORE_PRECISION = 4
 
 MIN_CLASS_CONFIDENCE = 0.01
 
-PREDICTION_THRESHOLD = 0.5
+DEFAULT_PREDICTION_THRESHOLD = 0.5
 
 
 @dataclass
@@ -29,8 +29,32 @@ class MultiLabelClassificationResult:
 
 
 class ChestMNISTImageClassifier:
-    def __init__(self, model_path: str) -> None:
+    def __init__(self, model_path: str, model_version_path: str) -> None:
         self.model = ChestMNISTCNN.from_file(model_path)
+        self.model_version = self._read_model_version(model_version_path)
+        self._thresholds = self._prepare_thresholds()
+
+    def _read_model_version(self, model_version_path: str) -> Dict[str, Any]:
+        """Reads the model version from the provided path"""
+
+        with open(model_version_path, "r") as f:
+            model_version = json.load(f)
+
+        return model_version
+
+    def _prepare_thresholds(self) -> Dict[str, float]:
+        """Loads thresholds from model version if present, if not return defaults"""
+
+        if (thresholds := self.model_version.get("thresholds")) is not None:
+            assert isinstance(thresholds, dict)
+            return thresholds
+        else:
+            return {class_: DEFAULT_PREDICTION_THRESHOLD for class_ in INDEX_TO_CLASS.values()}
+
+    def set_thresholds(self, thresholds: Dict[str, float]) -> None:
+        """Sets the thresholds for each class"""
+
+        self._thresholds = thresholds
 
     def predict(self, x: Tensor) -> List[MultiLabelClassificationResult]:
         """Runs prediction on the provided image(s)"""
@@ -46,7 +70,7 @@ class ChestMNISTImageClassifier:
                 for index in result
                 if float(prediction[index]) >= MIN_CLASS_CONFIDENCE
             }
-            classes = [class_ for class_, score in all_results.items() if score >= PREDICTION_THRESHOLD]
+            classes = [class_ for class_, score in all_results.items() if score >= self._thresholds[class_]]
             results.append(
                 MultiLabelClassificationResult(
                     classes=classes,
@@ -57,6 +81,7 @@ class ChestMNISTImageClassifier:
         return results
 
 
+
 def main() -> None:
     """Main function"""
 
@@ -65,7 +90,7 @@ def main() -> None:
     batch = img.unsqueeze(0)  # (1, 3, H, W) for a model
     batch = batch.to(DEVICE)
 
-    classifier = ChestMNISTImageClassifier(DEFAULT_MODEL_PATH)
+    classifier = ChestMNISTImageClassifier(DEFAULT_MODEL_PATH, DEFAULT_MODEL_VERSION)
     result = classifier.predict(batch)
     print(result)
 

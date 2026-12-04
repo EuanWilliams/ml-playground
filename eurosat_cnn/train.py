@@ -31,7 +31,7 @@ def training_eval_model(classifier: EuroSATCNN, val_dataloader: DataLoader[Tenso
     each epoch"""
 
     print("Evaluating model against validation set...")
-    accuracy = Accuracy(task='multiclass', num_classes=NUM_CLASSES).to(DEVICE)
+    accuracy = Accuracy(task="multiclass", num_classes=NUM_CLASSES).to(DEVICE)
 
     classifier.eval()
     with torch.no_grad():

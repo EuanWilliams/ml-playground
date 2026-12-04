@@ -24,6 +24,8 @@ BATCH_SIZE = 64
 
 DEVICE = "mps"
 
+MODEL_FILE_EXTENSION = ".pth"
+
 
 def prepare_dataset() -> Tuple[DataLoader[Tensor], DataLoader[Tensor], DataLoader[Tensor]]:
     """Prepares the dataset, downloads if needed, splits into train, validation, and test splits"""
@@ -52,6 +54,3 @@ def show_sample(dataloader: DataLoader[Tensor]) -> None:
     npimg = image.numpy()
     plt.imshow(np.transpose(npimg, (1, 2, 0)))
     plt.show()
-
-
-MODEL_FILE_EXTENSION = ".pth"
