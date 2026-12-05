@@ -15,6 +15,8 @@ INDEX_TO_CLASS = INFO["chestmnist"]["label"]
 
 NUM_CLASSES = len(INDEX_TO_CLASS)
 
+DROPOUT_RATE = 0.3
+
 
 class ChestMNISTCNN(nn.Module):
     def __init__(self) -> None:
@@ -46,7 +48,8 @@ class ChestMNISTCNN(nn.Module):
         #  15. Max Pool                      in:NxC4x8x8  -> out:NxC4x4x4. Kernel size=2, stride=2, spatial dims halve
 
         #  16. Global Average Pool           in:NxC4x4x4  -> out:NxC4
-        #  17. Linear Layer                  in:NxC4      -> out:NxK (logits)
+        #  17. Dropout layer                 in:NxC4      -> out:NxC4
+        #  18. Linear Layer                  in:NxC4      -> out:NxK (logits)
         self.conv1 = nn.Conv2d(in_channels=N_CHANNELS, out_channels=32, kernel_size=3, stride=1, padding=1, bias=False)
         self.batch_norm1 = nn.BatchNorm2d(num_features=32)
         self.max_pool = nn.MaxPool2d(kernel_size=2, stride=2)
@@ -60,6 +63,7 @@ class ChestMNISTCNN(nn.Module):
         self.global_average_pool = nn.AdaptiveAvgPool2d(output_size=1)
         self.flatten = nn.Flatten()
         self.linear_layer = nn.Linear(in_features=256, out_features=NUM_CLASSES)
+        self.dropout = nn.Dropout(p=DROPOUT_RATE)
 
     def forward(self, x: Tensor) -> Tensor:
         """Executes a forward pass of the model."""
@@ -91,6 +95,7 @@ class ChestMNISTCNN(nn.Module):
         # Head
         x = self.global_average_pool(x)
         x = self.flatten(x)
+        x = self.dropout(x)
         x = self.linear_layer(x)
 
         return x

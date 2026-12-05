@@ -21,9 +21,9 @@ MODEL_OUTPUT_DIR = "chestmnist_cnn/temp_models/"
 MODEL_SUMMARY_FILENAME = "model_summary.txt"
 MODEL_VERSION_FILENAME = "model_version.json"
 
-LEARNING_RATE = 0.001
+LEARNING_RATE = 0.004
 
-EPOCHS = 32
+EPOCHS = 16
 
 
 def training_eval_model(classifier: ChestMNISTCNN, val_dataloader: DataLoader[Tensor], loss_function: nn.Module) -> Tuple[float, float]:
