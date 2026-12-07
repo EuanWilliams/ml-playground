@@ -15,7 +15,7 @@ from torch import Tensor
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
-from common import DEVICE, prepare_dataset, MODEL_FILE_EXTENSION, BATCH_SIZE
+from common_eurosat import DEVICE, prepare_dataset, MODEL_FILE_EXTENSION, BATCH_SIZE
 from eurosat_cnn import INDEX_TO_CLASS
 from image_classifier import EurosatImageClassifier
 

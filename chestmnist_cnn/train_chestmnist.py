@@ -14,7 +14,7 @@ from torchinfo import summary
 from torchmetrics.classification import MultilabelAUROC
 from tqdm import tqdm
 
-from common import DEVICE, prepare_dataset, RANDOM_SEED, BATCH_SIZE, IMAGE_SIZE
+from common_chestmnist import DEVICE, prepare_dataset, RANDOM_SEED, BATCH_SIZE, IMAGE_SIZE
 from chestmnist_cnn import ChestMNISTCNN, N_CHANNELS, NUM_CLASSES, INDEX_TO_CLASS, DROPOUT_RATE
 
 MODEL_OUTPUT_DIR = "chestmnist_cnn/temp_models/"

@@ -3,12 +3,12 @@ import json
 import os
 from typing import Dict, Counter as CounterT, Counter, Tuple
 
-from huggingface_hub.utils import tqdm
+from tqdm import tqdm
 from matplotlib import pyplot as plt
 from torch import Tensor
 from torch.utils.data import DataLoader
 
-from common import prepare_dataset, DEVICE, find_model_file
+from common_chestmnist import prepare_dataset, DEVICE
 from chestmnist_cnn import INDEX_TO_CLASS
 from multi_label_image_classifier import ChestMNISTImageClassifier
 
@@ -76,7 +76,7 @@ def write_performance_graphs(precision_by_class: MetricByClass, recall_by_class:
     colours = ["blue", "orange", "green", "red", "purple", "brown", "pink", "gray", "olive", "cyan"]
     for metric_name, metric_values in [("precision", precisions), ("recall", recalls), ("accuracy", accuracies), ("f1", f1)]:
         plt.figure(figsize=(10, 6))
-        plt.bar(classes, metric_values, color=colours)
+        plt.bar(classes, metric_values, color=colours)  # type: ignore[arg-type]
         plt.xlabel("Class")
         plt.ylabel(metric_name.capitalize())
         plt.title(f"{metric_name.capitalize()} per Class")
@@ -152,7 +152,7 @@ def eval_model(classifier: ChestMNISTImageClassifier, dataset: DataLoader[Tensor
     for class_name, results_counter in class_results.items():
         assert results_counter.total() == len(
             dataset.dataset
-        ), f"Incorrect number of results for class {class_name}, expected {len(dataset.dataset)}, got {results_counter.total()}"
+        ), f"Incorrect number of results for class {class_name}, expected {len(dataset.dataset)}, got {results_counter.total()}"  # type: ignore[arg-type]
 
     return class_results
 

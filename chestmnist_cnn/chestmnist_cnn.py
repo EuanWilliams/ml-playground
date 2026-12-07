@@ -5,7 +5,7 @@ import torch
 from medmnist import INFO
 from torch import nn, Tensor
 
-from common import DEVICE
+from common_chestmnist import DEVICE
 
 N_CHANNELS = 1  # ChestMNIST images are greyscale
 

@@ -1,7 +1,6 @@
 import os
 from typing import Tuple
 
-import cv2
 import numpy as np
 import torchvision
 from matplotlib import pyplot as plt

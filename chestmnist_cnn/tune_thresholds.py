@@ -6,8 +6,8 @@ import os
 from typing import Dict
 
 from chestmnist_cnn import INDEX_TO_CLASS
-from common import prepare_dataset
-from test import eval_model, calculate_class_precision_recall_f1
+from common_chestmnist import prepare_dataset
+from test_chestmnist import eval_model, calculate_class_precision_recall_f1
 from multi_label_image_classifier import ChestMNISTImageClassifier
 
 THRESHOLDS_TO_TEST = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]

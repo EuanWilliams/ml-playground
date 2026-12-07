@@ -7,7 +7,7 @@ import numpy as np
 from torch import Tensor
 from torchvision.io import decode_image, ImageReadMode
 
-from common import DEVICE
+from common_eurosat import DEVICE
 from eurosat_cnn import EuroSATCNN, INDEX_TO_CLASS
 
 DEFAULT_MODEL_PATH = "eurosat_cnn/models/eurosat_cnn_it_1/eurosat_cnn_it_1.pth"

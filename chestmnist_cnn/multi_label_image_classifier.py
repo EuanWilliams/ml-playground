@@ -9,7 +9,7 @@ import numpy as np
 from torch import Tensor
 from torchvision.io import decode_image, ImageReadMode
 
-from common import DEVICE, find_model_file
+from common_chestmnist import DEVICE, find_model_file
 from chestmnist_cnn import ChestMNISTCNN, INDEX_TO_CLASS
 
 DEFAULT_MODEL_DIR = "chestmnist_cnn/temp_models/chestmnist_cnn_it_0"
@@ -41,7 +41,7 @@ class ChestMNISTImageClassifier:
         """Reads the model version from the provided path"""
 
         with open(model_version_path, "r") as f:
-            model_version = json.load(f)
+            model_version: Dict[str, Any] = json.load(f)
 
         return model_version
 

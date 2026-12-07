@@ -14,7 +14,7 @@ from torchinfo import summary
 from torchmetrics import Accuracy
 from tqdm import tqdm
 
-from common import DEVICE, prepare_dataset, TEST_SPLIT, TRAIN_SPLIT, RANDOM_SEED, BATCH_SIZE, VAL_SPLIT
+from common_eurosat import DEVICE, prepare_dataset, TEST_SPLIT, TRAIN_SPLIT, RANDOM_SEED, BATCH_SIZE, VAL_SPLIT
 from eurosat_cnn import EuroSATCNN, IMAGE_SIZE, N_CHANNELS, NUM_CLASSES
 
 MODEL_OUTPUT_DIR = "eurosat_cnn/temp_models/"
@@ -43,7 +43,7 @@ def training_eval_model(classifier: EuroSATCNN, val_dataloader: DataLoader[Tenso
             accuracy.update(predictions, targets)
 
     accuracy_result = accuracy.compute()
-    return accuracy_result.item()
+    return float(accuracy_result.item())
 
 
 def write_model_details(model: EuroSATCNN, model_output_dir: str, iteration: int) -> None:

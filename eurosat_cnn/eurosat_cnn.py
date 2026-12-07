@@ -3,7 +3,7 @@
 import torch
 from torch import nn, Tensor
 
-from common import DEVICE
+from common_eurosat import DEVICE
 
 NUM_CLASSES = 10
 N_CHANNELS = 3
