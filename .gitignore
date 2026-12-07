@@ -3,7 +3,7 @@
 pong/tensorboard_logs
 pong/tensorboard_logs
 pong/temp_models
-eurosat_cnn/dataset
+eurosat_cnn/dataset/eurosat
 eurosat_cnn/models/*/*/overlays/
 chestmnist_cnn/dataset/chestmnist_64.npz
 chestmnist_cnn/temp_models/
