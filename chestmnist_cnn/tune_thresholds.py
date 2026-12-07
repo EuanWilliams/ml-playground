@@ -10,7 +10,7 @@ from common import prepare_dataset
 from test import eval_model, calculate_class_precision_recall_f1
 from multi_label_image_classifier import ChestMNISTImageClassifier
 
-THRESHOLDS_TO_TEST = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+THRESHOLDS_TO_TEST = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 
 STARTING_THRESHOLD = 0.01
 
@@ -51,12 +51,14 @@ def main(opt: argparse.Namespace) -> None:
                 class_best_threshold_results[class_] = threshold
                 class_best_f1_results[class_] = class_threshold_f1_result
 
-    image_classifier.set_thresholds(class_best_threshold_results)
-
     for class_ in class_best_threshold_results.keys():
-        class_selected_threshold = class_best_threshold_results[class_]
-        print(f"Class {class_} results:")
-        print(f"  Selected threshold: {class_selected_threshold}")
+        threshold = class_best_threshold_results[class_]
+        if threshold == 1.0:
+            print(f"Warning: Threshold for class {class_} reached the maximum value of 1.0, dropping to 0.1")
+            threshold = 0.1
+            class_best_threshold_results[class_] = threshold
+
+        print(f"- Threshold for class {class_}: {threshold}")
 
     store_thresholds_to_file(class_best_threshold_results, os.path.join(args.model_dir, "model_version.json"))
 

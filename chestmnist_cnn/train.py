@@ -14,14 +14,15 @@ from torchinfo import summary
 from torchmetrics.classification import MultilabelAUROC
 from tqdm import tqdm
 
-from common import DEVICE, prepare_dataset, TEST_SPLIT, TRAIN_SPLIT, RANDOM_SEED, BATCH_SIZE, VAL_SPLIT, IMAGE_SIZE
-from chestmnist_cnn import ChestMNISTCNN, N_CHANNELS, NUM_CLASSES, INDEX_TO_CLASS
+from common import DEVICE, prepare_dataset, RANDOM_SEED, BATCH_SIZE, IMAGE_SIZE
+from chestmnist_cnn import ChestMNISTCNN, N_CHANNELS, NUM_CLASSES, INDEX_TO_CLASS, DROPOUT_RATE
 
 MODEL_OUTPUT_DIR = "chestmnist_cnn/temp_models/"
 MODEL_SUMMARY_FILENAME = "model_summary.txt"
 MODEL_VERSION_FILENAME = "model_version.json"
 
 LEARNING_RATE = 0.004
+WEIGHT_DECAY = 0.01
 
 EPOCHS = 16
 
@@ -68,11 +69,10 @@ def write_model_details(model: ChestMNISTCNN, model_output_dir: str, iteration: 
         "learning_rate": LEARNING_RATE,
         "random_seed": RANDOM_SEED,
         "batch_size": BATCH_SIZE,
-        "train_split": TRAIN_SPLIT,
-        "val_split": VAL_SPLIT,
-        "test_split": TEST_SPLIT,
+        "weight_decay": WEIGHT_DECAY,
         "image_size": IMAGE_SIZE,
         "n_channels": N_CHANNELS,
+        "dropout": DROPOUT_RATE,
         "date_time": datetime.now().strftime("%d-%m-%Y %H:%M:%S"),
         "classes": INDEX_TO_CLASS,
     }
@@ -88,7 +88,7 @@ def train_model(train_dataloader: DataLoader[Tensor], val_dataloader: DataLoader
     # Use a BCEWithLogitsLoss loss function for multi-label classification. BCE stands for Binary Cross Entropy, it combines a Sigmoid layer and the BCELoss in
     # one single class.
     loss_function = nn.BCEWithLogitsLoss().to(DEVICE)
-    optimiser = optim.Adam(model.parameters(), lr=LEARNING_RATE)
+    optimiser = optim.AdamW(model.parameters(), lr=LEARNING_RATE, weight_decay=WEIGHT_DECAY)
 
     best_model_state_dict = None
     best_model_auroc_score = 0.0

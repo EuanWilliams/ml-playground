@@ -22,7 +22,16 @@ FALSE_POSITIVE = "fp"
 TRUE_NEGATIVE = "tn"
 FALSE_NEGATIVE = "fn"
 
-def write_results(class_precision: MetricByClass, class_recall: MetricByClass, class_f1: MetricByClass, overall_precision: float, overall_recall: float, overall_f1: float, evaluation_dir: str) -> None:
+
+def write_results(
+    class_precision: MetricByClass,
+    class_recall: MetricByClass,
+    class_f1: MetricByClass,
+    overall_precision: float,
+    overall_recall: float,
+    overall_f1: float,
+    evaluation_dir: str,
+) -> None:
     """Writes the class metrics to a file"""
 
     metrics_output_path = os.path.join(evaluation_dir, "results.json")

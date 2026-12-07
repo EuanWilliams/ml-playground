@@ -15,7 +15,7 @@ INDEX_TO_CLASS = INFO["chestmnist"]["label"]
 
 NUM_CLASSES = len(INDEX_TO_CLASS)
 
-DROPOUT_RATE = 0.3
+DROPOUT_RATE = 0
 
 
 class ChestMNISTCNN(nn.Module):

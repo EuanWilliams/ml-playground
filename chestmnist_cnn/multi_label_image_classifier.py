@@ -12,7 +12,6 @@ from torchvision.io import decode_image, ImageReadMode
 from common import DEVICE, find_model_file
 from chestmnist_cnn import ChestMNISTCNN, INDEX_TO_CLASS
 
-
 DEFAULT_MODEL_DIR = "chestmnist_cnn/temp_models/chestmnist_cnn_it_0"
 
 IMAGE_TEST = "chestmnist_cnn/dataset/test_image.png"
